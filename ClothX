@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUXE — Modern Fashion Store</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Helvetica, Arial, sans-serif; }
+  body { color:#1a1a1a; background:#fff; line-height:1.6; }
+  a { text-decoration:none; color:inherit; }
+
+  /* NAVBAR */
+  header {
+    position:sticky; top:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 6%; background:rgba(255,255,255,.95);
+    backdrop-filter:blur(8px); border-bottom:1px solid #eee;
+  }
+  .logo { font-size:26px; font-weight:800; letter-spacing:3px; }
+  nav ul { display:flex; gap:32px; list-style:none; }
+  nav a { font-size:15px; font-weight:500; transition:.2s; }
+  nav a:hover { color:#c9a24a; }
+  .nav-icons { display:flex; gap:20px; font-size:20px; align-items:center; }
+  .cart-btn { position:relative; cursor:pointer; background:none; border:none; font-size:20px; }
+  .cart-count {
+    position:absolute; top:-8px; right:-10px; background:#c9a24a; color:#fff;
+    font-size:11px; width:18px; height:18px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  /* HERO */
+  .hero {
+    height:88vh; background:url('https://novellum-filestore-mcp.s3.us-east-2.amazonaws.com/atxp:atxp_acct_IdhrMmONxB43kafir3jZG/3b5e0511-70d0-4a82-a16d-7b952e25a22d.png') center/cover no-repeat;
+    display:flex; align-items:center; padding:0 8%;
+    position:relative;
+  }
+  .hero::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,rgba(0,0,0,.35),transparent); }
+  .hero-content { position:relative; z-index:2; max-width:520px; color:#fff; }
+  .hero-content h1 { font-size:56px; font-weight:800; line-height:1.1; margin-bottom:18px; }
+  .hero-content p { font-size:18px; margin-bottom:28px; }
+  .btn {
+    display:inline-block; padding:14px 38px; background:#c9a24a; color:#fff;
+    font-weight:600; letter-spacing:1px; border:none; cursor:pointer; transition:.3s;
+  }
+  .btn:hover { background:#b08d38; }
+
+  /* SECTION TITLES */
+  .section { padding:70px 6%; }
+  .section-title { text-align:center; margin-bottom:45px; }
+  .section-title h2 { font-size:34px; font-weight:800; }
+  .section-title p { color:#888; margin-top:8px; }
+
+  /* CATEGORIES */
+  .categories { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+  .cat-card {
+    height:340px; border-radius:6px; overflow:hidden; position:relative;
+    display:flex; align-items:flex-end; justify-content:center;
+    background-size:cover; background-position:center; cursor:pointer;
+  }
+  .cat-card span {
+    background:rgba(255,255,255,.92); padding:12px 30px; margin-bottom:26px;
+    font-weight:700; letter-spacing:1px; transition:.3s;
+  }
+  .cat-card:hover span { background:#c9a24a; color:#fff; }
+
+  /* PRODUCTS */
+  .products { display:grid; grid-template-columns:repeat(4,1fr); gap:26px; }
+  .product {
+    border:1px solid #eee; border-radius:6px; overflow:hidden; transition:.3s; background:#fff;
+  }
+  .product:hover { box-shadow:0 12px 28px rgba(0,0,0,.1); transform:translateY(-4px); }
+  .product img { width:100%; height:280px; object-fit:cover; background:#f5f5f5; }
+  .product-info { padding:16px; text-align:center; }
+  .product-info h3 { font-size:16px; margin-bottom:4px; }
+  .product-info .price { color:#c9a24a; font-weight:700; margin-bottom:12px; }
+  .add-cart {
+    width:100%; padding:10px; background:#1a1a1a; color:#fff; border:none;
+    cursor:pointer; font-weight:600; letter-spacing:.5px; transition:.3s;
+  }
+  .add-cart:hover { background:#c9a24a; }
+
+  /* NEWSLETTER */
+  .newsletter { background:#1a1a1a; color:#fff; text-align:center; padding:70px 6%; }
+  .newsletter h2 { font-size:30px; margin-bottom:12px; }
+  .newsletter p { color:#bbb; margin-bottom:26px; }
+  .newsletter form { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
+  .newsletter input { padding:14px 18px; width:320px; border:none; border-radius:3px; }
+
+  /* FOOTER */
+  footer { background:#111; color:#aaa; padding:50px 6% 24px; }
+  .footer-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:30px; margin-bottom:30px; }
+  .footer-grid h4 { color:#fff; margin-bottom:14px; }
+  .footer-grid a { display:block; margin-bottom:8px; font-size:14px; transition:.2s; }
+  .footer-grid a:hover { color:#c9a24a; }
+  .copyright { text-align:center; border-top:1px solid #333; padding-top:20px; font-size:13px; }
+
+  /* CART DRAWER */
+  .cart-drawer {
+    position:fixed; top:0; right:-420px; width:380px; max-width:90%; height:100%;
+    background:#fff; box-shadow:-4px 0 20px rgba(0,0,0,.15); z-index:200;
+    transition:.35s; padding:26px; display:flex; flex-direction:column;
+  }
+  .cart-drawer.open { right:0; }
+  .cart-drawer h3 { margin-bottom:20px; display:flex; justify-content:space-between; }
+  .cart-drawer .close { cursor:pointer; }
+  .cart-items { flex:1; overflow-y:auto; }
+  .cart-item { display:flex; gap:12px; align-items:center; margin-bottom:16px; border-bottom:1px solid #eee; padding-bottom:12px; }
+  .cart-item img { width:60px; height:60px; object-fit:cover; border-radius:4px; }
+  .cart-item-info { flex:1; font-size:14px; }
+  .cart-item-info .rm { color:#c00; font-size:12px; cursor:pointer; }
+  .cart-total { font-weight:700; font-size:18px; margin:16px 0; display:flex; justify-content:space-between; }
+  .overlay { position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:150; display:none; }
+  .overlay.show { display:block; }
+
+  @media(max-width:900px){
+    .categories,.products,.footer-grid{grid-template-columns:1fr 1fr;}
+    nav{display:none;}
+    .hero-content h1{font-size:40px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<header>
+  <div class="logo">LUXE</div>
+  <nav>
+    <ul>
+      <li><a href="#">Home</a></li>
+      <li><a href="#categories">Categories</a></li>
+      <li><a href="#shop">Shop</a></li>
+      <li><a href="#newsletter">Contact</a></li>
+    </ul>
+  </nav>
+  <div class="nav-icons">
+    <span>🔍</span>
+    <button class="cart-btn" onclick="toggleCart()">🛒<span class="cart-count" id="cartCount">0</span></button>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <h1>New Season Arrivals</h1>
+    <p>Discover timeless fashion crafted for the modern wardrobe. Up to 40% off this week only.</p>
+    <a href="#shop" class="btn">Shop Now</a>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section" id="categories">
+  <div class="section-title">
+    <h2>Shop by Category</h2>
+    <p>Find your perfect style</p>
+  </div>
+  <div class="categories">
+    <div class="cat-card" style="background-image:url('https://novellum-filestore-mcp.s3.us-east-2.amazonaws.com/atxp:atxp_acct_IdhrMmONxB43kafir3jZG/e58e869f-63e2-47d4-955f-f7db0a2f0681.png')"><span>WOMEN</span></div>
+    <div class="cat-card" style="background-image:url('https://novellum-filestore-mcp.s3.us-east-2.amazonaws.com/atxp:atxp_acct_IdhrMmONxB43kafir3jZG/2b7ff557-eec9-4afc-8fbf-d6452c292686.png')"><span>MEN</span></div>
+    <div class="cat-card" style="background-image:url('https://novellum-filestore-mcp.s3.us-east-2.amazonaws.com/atxp:atxp_acct_IdhrMmONxB43kafir3jZG/3b5e0511-70d0-4a82-a16d-7b952e25a22d.png')"><span>NEW IN</span></div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="section" id="shop" style="background:#faf9f7;">
+  <div class="section-title">
+    <h2>Featured Products</h2>
+    <p>Handpicked just for you</p>
+  </div>
+  <div class="products" id="productGrid"></div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter" id="newsletter">
+  <h2>Join Our Newsletter</h2>
+  <p>Get 10% off your first order & exclusive updates.</p>
+  <form onsubmit="event.preventDefault(); alert('Thanks for subscribing!'); this.reset();">
+    <input type="email" placeholder="Enter your email" required>
+    <button class="btn" type="submit">Subscribe</button>
+  </form>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <h4>LUXE</h4>
+      <p style="font-size:14px;">Timeless fashion for the modern individual. Quality clothing since 2024.</p>
+    </div>
+    <div>
+      <h4>Shop</h4>
+      <a href="#">Women</a><a href="#">Men</a><a href="#">Accessories</a><a href="#">Sale</a>
+    </div>
+    <div>
+      <h4>Help</h4>
+      <a href="#">Shipping</a><a href="#">Returns</a><a href="#">Size Guide</a><a href="#">FAQ</a>
+    </div>
+    <div>
+      <h4>Follow Us</h4>
+      <a href="#">Instagram</a><a href="#">Facebook</a><a href="#">Twitter</a><a href="#">Pinterest</a>
+    </div>
+  </div>
+  <div class="copyright">© 2024 LUXE Fashion. All rights reserved.</div>
+</footer>
+
+<!-- CART DRAWER -->
+<div class="overlay" id="overlay" onclick="toggleCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <h3>Your Cart <span class="close" onclick="toggleCart()">✕</span></h3>
+  <div class="cart-items" id="cartItems"><p style="color:#999;">Your cart is empty.</p></div>
+  <div class="cart-total"><span>Total:</span><span id="cartTotal">$0.00</span></div>
+  <button class="btn" style="width:100%;" onclick="alert('Proceeding to checkout!')">Checkout</button>
+</div>
+
+<script>
+  // Product data
+  const products = [
+    { id:1, name:"Floral Summer Dress", price:59.99, img:"https://novellum-filestore-mcp.s3.us-east-2.amazonaws.com/atxp:atxp_acct_IdhrMmONxB43kafir3jZG/e58e869f-63e2-47d4-955f-f7db0a2f0681.png" },
+    { id:2, name:"Men's Casual Set", price:79.99, img:"https://novellum-filestore-mcp.s3.us-east-2.amazonaws.com/atxp:atxp_acct_IdhrMmONxB43kafir3jZG/2b7ff557-eec9-4afc-8fbf-d6452c292686.png" },
+    { id:3, name:"Signature Collection", price:99.99, img:"https://novellum-filestore-mcp.s3.us-east-2.amazonaws.com/atxp:atxp_acct_IdhrMmONxB43kafir3jZG/3b5e0511-70d0-4a82-a16d-7b952e25a22d.png" },
+    { id:4, name:"Elegant Floral Wrap", price:64.99, img:"https://novellum-filestore-mcp.s3.us-east-2.amazonaws.com/atxp:atxp_acct_IdhrMmONxB43kafir3jZG/e58e869f-63e2-47d4-955f-f7db0a2f0681.png" },
+    { id:5, name:"Urban Style Jacket", price:89.99, img:"https://novellum-filestore-mcp.s3.us-east-2.amazonaws.com/atxp:atxp_acct_IdhrMmONxB43kafir3jZG/2b7ff557-eec9-4afc-8fbf-d6452c292686.png" },
+    { id:6, name:"Premium Everyday Wear", price:54.99, img:"https://novellum-filestore-mcp.s3.us-east-2.amazonaws.com/atxp:atxp_acct_IdhrMmONxB43kafir3jZG/3b5e0511-70d0-4a82-a16d-7b952e25a22d.png" },
+    { id:7, name:"Spring Blossom Dress", price:69.99, img:"https://novellum-filestore-mcp.s3.us-east-2.amazonaws.com/atxp:atxp_acct_IdhrMmONxB43kafir3jZG/e58e869f-63e2-47d4-955f-f7db0a2f0681.png" },
+    { id:8, name:"Modern Fit Combo", price:74.99, img:"https://novellum-filestore-mcp.s3.us-east-2.amazonaws.com/atxp:atxp_acct_IdhrMmONxB43kafir3jZG/2b7ff557-eec9-4afc-8fbf-d6452c292686.png" },
+  ];
+
+  let cart = [];
+
+  // Render products
+  const grid = document.getElementById('productGrid');
+  products.forEach(p => {
+    grid.innerHTML += `
+      <div class="product">
+        <img src="${p.img}" alt="${p.name}">
+        <div class="product-info">
+          <h3>${p.name}</h3>
+          <div class="price">$${p.price.toFixed(2)}</div>
+          <button class="add-cart" onclick="addToCart(${p.id})">Add to Cart</button>
+        </div>
+      </div>`;
+  });
+
+  function addToCart(id){
+    const prod = products.find(p=>p.id===id);
+    const existing = cart.find(i=>i.id===id);
+    if(existing){ existing.qty++; } else { cart.push({...prod, qty:1}); }
+    renderCart();
+    openCart();
+  }
+
+  function removeFromCart(id){
+    cart = cart.filter(i=>i.id!==id);
+    renderCart();
+  }
+
+  function renderCart(){
+    const box = document.getElementById('cartItems');
+    const count = cart.reduce((s,i)=>s+i.qty,0);
+    document.getElementById('cartCount').textContent = count;
+    if(cart.length===0){ box.innerHTML='<p style="color:#999;">Your cart is empty.</p>'; }
+    else {
+      box.innerHTML = cart.map(i=>`
+        <div class="cart-item">
+          <img src="${i.img}">
+          <div class="cart-item-info">
+            <strong>${i.name}</strong><br>
+            $${i.price.toFixed(2)} × ${i.qty}<br>
+            <span class="rm" onclick="removeFromCart(${i.id})">Remove</span>
+          </div>
+        </div>`).join('');
+    }
+    const total = cart.reduce((s,i)=>s+i.price*i.qty,0);
+    document.getElementById('cartTotal').textContent = '$'+total.toFixed(2);
+  }
+
+  function toggleCart(){
+    document.getElementById('cartDrawer').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('show');
+  }
+  function openCart(){
+    document.getElementById('cartDrawer').classList.add('open');
+    document.getElementById('overlay').classList.add('show');
+  }
+</script>
+</body>
+</html>
